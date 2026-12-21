@@ -13,7 +13,7 @@ const workspace2 = createNotionClient({ auth: process.env.NOTION_KEY_WS2! });
 
 The default `NOTION_API_KEY` env-based client remains available for backward compatibility.
 
-Both `createNotionClient` and the default client send Notion API version `2026-03-11` (exported as `NOTION_API_VERSION`). Pass `notionVersion` to `createNotionClient` to pin a different version. Clients you build with `new Client()` from `@notionhq/client` use the SDK default, which is older.
+Both `createNotionClient` and the default client send Notion API version `2026-12-01` (exported as `NOTION_API_VERSION`). Pass `notionVersion` to `createNotionClient` (for example `"2026-03-11"`) to pin a different version. Clients you build with `new Client()` from `@notionhq/client` use the SDK default, which is older.
 
 ## Binding tables to clients
 

@@ -2,24 +2,28 @@
 
 Predicate helpers live under `src/orm/query/predicates.ts` and compose into `SelectOptions.where` or `orderBy`. They mirror the layout used in `docs/api` so you always start with a table and drop into the examples you need.
 
-| Helper                                     | Works with                                                     | Description                             |
-| ------------------------------------------ | -------------------------------------------------------------- | --------------------------------------- |
-| `eq(column, value)`                        | Text, number, checkbox, date, select/status, URL, email, phone | Equals filter.                          |
-| `neq(column, value)`                       | Same as `eq`                                                   | Not-equals filter.                      |
-| `contains(column, value)`                  | Text, URL, email, phone, multi-select, people, relation        | Substring, option, user or page match.  |
-| `notContains(column, value)`               | Same as `contains`                                             | Negated `contains`.                     |
-| `startsWith` / `endsWith`                  | Title, rich text, URL, email, phone                            | Prefix or suffix match on text.         |
-| `gt` / `gte`                               | Numbers, dates                                                 | Greater-than comparisons.               |
-| `lt` / `lte`                               | Numbers, dates                                                 | Less-than comparisons.                  |
-| `isNull` / `isNotNull`                     | Property types with a supported Notion empty filter            | Empty/non-empty checks.                 |
-| `and(...predicates)` / `or(...predicates)` | Any predicates                                                 | Combine filters with boolean logic.     |
-| `asc(column)` / `desc(column)`             | Sortable columns                                               | Sort descriptors used inside `orderBy`. |
+| Helper                                     | Works with                                                     | Description                                             |
+| ------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------- |
+| `eq(column, value)`                        | Text, number, checkbox, date, select/status, URL, email, phone | Equals filter (on `status`, matches option names only). |
+| `neq(column, value)`                       | Same as `eq`                                                   | Not-equals filter (on `status`, option names only).     |
+| `groupEq(column, value)`                   | Status                                                         | Status group equals (`group_equals`).                   |
+| `groupNeq(column, value)`                  | Status                                                         | Status group not-equals (`group_does_not_equal`).       |
+| `contains(column, value)`                  | Text, URL, email, phone, multi-select, people, relation        | Substring, option, user or page match.                  |
+| `notContains(column, value)`               | Same as `contains`                                             | Negated `contains`.                                     |
+| `startsWith` / `endsWith`                  | Title, rich text, URL, email, phone                            | Prefix or suffix match on text.                         |
+| `gt` / `gte`                               | Numbers, dates                                                 | Greater-than comparisons.                               |
+| `lt` / `lte`                               | Numbers, dates                                                 | Less-than comparisons.                                  |
+| `isNull` / `isNotNull`                     | Property types with a supported Notion empty filter            | Empty/non-empty checks.                                 |
+| `and(...predicates)` / `or(...predicates)` | Any predicates                                                 | Combine filters with boolean logic.                     |
+| `asc(column)` / `desc(column)`             | Sortable columns                                               | Sort descriptors used inside `orderBy`.                 |
 
 `compileQueryOptions` in `src/orm/query/compiler.ts` turns these helpers into the exact `queryDataSource` filter/sort payloads. If you need something not covered, pass `rawFilter` or `rawSorts` alongside the helpers.
 
 Formula and rollup columns require `rawFilter`, including empty checks. Relative date filters also require `rawFilter`. Not every Notion property supports `is_empty`; choose a filter supported by that property's API schema.
 
 People and relation filters take an ID string or an object with an `id`, so you can pass a row's `page` or a user reference directly. Formula and rollup columns have no predicate helpers because the filter shape depends on the result type. Use `rawFilter` for them.
+
+On Notion API version `2026-12-01`, `eq` and `neq` on `status` columns match only option names and no longer fall back to status group names. Use `groupEq` and `groupNeq` to filter by status group (`"To-do"`, `"In progress"`, `"Complete"`). Both option and group status filters accept a single name (`"In review"` or `{ name: "In review" }`) or a non-empty array of names (`["Not started", "In review"]`). When pinning `2026-03-11`, pass `betas: ["status-group-filters-2026-10-06"]` in `select` options to enable `groupEq` and `groupNeq`.
 
 > **Literal select values**: When you chain `.options([...])` on `select`/`multiSelect` builders, the predicate helpers only accept the listed literal values, so `eq(tasks.columns.stage, { name: "Done" })` can’t accidentally reference a misspelled option.
 

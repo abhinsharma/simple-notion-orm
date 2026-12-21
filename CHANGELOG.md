@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.0 (2026-12-20)
+
+This maintenance release moves the package to `@notionhq/client` 5.35 and Notion API version `2026-12-01`, keeping ORM row selection, search, status filters, and user/people codecs aligned with the December 2026 API changes while preserving public API compatibility where practical. The minor version goes up because `2026-12-01` changes default Notion API behavior for callers and `ComparisonOperator` gains status group operators.
+
+### Breaking and caller changes
+
+- Clients made by `createNotionClient` and `getNotionClient` now send `Notion-Version: 2026-12-01` (`NOTION_API_VERSION`). Pass `notionVersion: "2026-03-11"` to `createNotionClient` to pin the previous version.
+- On `2026-12-01`, low-level `queryDataSource`, `queryDatabase`, and `searchPages` return only each page's title property unless you pass `filter_properties` (or `filterProperties` on `searchPages`). ORM `table.select` and `table.selectAll` automatically request all declared table columns via `filter_properties` so typed row decoding continues to work on both `2026-03-11` and `2026-12-01`.
+- On `2026-12-01`, `eq` and `neq` on `status` columns match only status option names and stop falling back to status group names (a group name returns a `validation_error`). Switch status group filters to `groupEq` / `groupNeq`.
+- `ComparisonOperator` now includes `"groupEq"` and `"groupNeq"`, so exhaustive switches over it need new cases.
+- On `2026-12-01`, Markdown endpoints default to Notion-flavored Markdown (`v2`) and reject `markdown_version: "v1"` with a `validation_error`. This applies to `createComment` and `updateComment` as well as direct SDK calls to `pages.retrieveMarkdown`, `pages.updateMarkdown`, and `pages.create` with `markdown`. For direct SDK page Markdown edits, replace `replace_content_range` with `update_content` and replace ellipsis-based `insert_content.after` with `position: { type: "after_content" | "before_content", anchor }`.
+- On `2026-12-01`, a person's `name` is `null` when no name is configured instead of falling back to their email or `"Anonymous"`. Callers reading `getUser`, `getSelf`, `listUsers`, or raw page properties should treat `name` as nullable and fall back to `person.email` or a custom string.
+- On `2026-12-01`, writing more than one entry to a `files` or `people` property configured with a single-entry limit in Notion returns a `400 validation_error` on both `insert` and `update`. Send at most one entry for single-entry properties.
+- Requires Node.js 22 or later (matching `@notionhq/client` 5.30+).
+
+### Added
+
+- `groupEq` and `groupNeq` query predicates for `status` group filters (`group_equals` and `group_does_not_equal`), plus support for non-empty arrays of option or group names on `status` predicates.
+- `filterProperties` and `betas` options on `SelectOptions` (`table.select` and `table.selectAll`), and `betas` support via `QueryDataSourceOptions` on `queryDataSource` and `queryDatabase` (for opting into `status-group-filters-2026-10-06` when pinning `2026-03-11`).
+- `SearchPagesOptions` overload on `searchPages(query, options?, client?)` supporting `filterProperties`, `sort`, `startCursor`, `pageSize`, and `inTrash`, while keeping `searchPages(query, client?)` compatible.
+- Optional `filterProperties` overload on `getDatabasePage(pageId, filterProperties?, client?)`, keeping `getDatabasePage(pageId, client?)` compatible.
+- Optional `missingProperties` (`"add" | "omit"`) option on `movePage`.
+- `PeoplePropertyResponse` accepts permission group entries (`object: "group"`, added Dec 10, 2026) and nullable person names (`name?: string | null`).
+
+### Changed
+
+- Predicate-based `table.update`, `table.archive`, and `table.restore` omit `filter_properties` during their internal ID lookup query unless `filterProperties` is explicitly passed, avoiding unnecessary property computation on `2026-12-01`.
+- Upgraded `@notionhq/client` to `^5.35.0` (bringing `2026-12-01` types, `filter_properties` on search, `betas`, `GroupObjectResponse` in `people`, `missing_properties` on `pages.move`, and `oauth.exchangeToken`; compatible with `5.35.2` path-parameter safety) and `zod` to `^4.6.7` (patching `GHSA-mrhx-c7xc-m3w5`).
+
+### Out of scope (use the underlying Notion SDK)
+
+- Page Markdown wrappers (`pages.retrieveMarkdown`, `pages.updateMarkdown`), internal connection token rotation (`oauth.exchangeToken`), table `merged_cells` transform fields, client-side enforcement of Notion single-entry `files`/`people` limits, views, file uploads, custom emojis, meeting-note queries, and agents remain unwrapped. Use `createNotionClient` and call the `@notionhq/client` methods directly.
+
 ## 0.1.0 (2026-10-10)
 
 This release moves the package to `@notionhq/client` 5.27 and Notion API version `2026-03-11`, adds missing API and ORM features, and fixes several type bugs. The minor version goes up because of the breaking changes listed below.

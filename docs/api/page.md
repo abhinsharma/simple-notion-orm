@@ -85,7 +85,7 @@ const restored = await restorePage("notion-page-id");
 import { movePage } from "simple-notion-orm";
 
 await movePage({ pageId: "notion-page-id", parent: { pageId: "new-parent-page-id" } });
-await movePage({ pageId: "notion-page-id", parent: { dataSourceId: "notion-data-source-id" } });
+await movePage({ pageId: "notion-page-id", parent: { dataSourceId: "notion-data-source-id" }, missingProperties: "omit" });
 ```
 
 ## Search pages
@@ -93,8 +93,13 @@ await movePage({ pageId: "notion-page-id", parent: { dataSourceId: "notion-data-
 ```ts
 import { searchPages } from "simple-notion-orm";
 
-const results = await searchPages("Playground");
+const results = await searchPages("Playground", {
+  filterProperties: ["title", "Status"],
+  pageSize: 10,
+});
 ```
+
+On API version `2026-12-01`, `searchPages` returns only each page's title property unless you pass `filterProperties`. The older `searchPages(query, client)` call signature still works.
 
 ## Clear page content
 

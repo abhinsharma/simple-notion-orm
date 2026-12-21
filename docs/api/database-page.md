@@ -17,7 +17,10 @@ Import these helpers from `simple-notion-orm`.
 import { getDatabasePage } from "simple-notion-orm";
 
 const page = await getDatabasePage("notion-page-id");
+const partial = await getDatabasePage("notion-page-id", ["Name", "Stage"]);
 ```
+
+`getDatabasePage` returns all properties by default. Pass a `filterProperties` array to request only specific properties (such as expensive rollups or formulas after a list query). The `getDatabasePage(pageId, client)` call signature continues to work.
 
 ## Create a database page
 

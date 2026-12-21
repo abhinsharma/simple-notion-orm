@@ -54,6 +54,8 @@ const [row] = result.rows;
 ```
 
 - `where`, `orderBy`, `pageSize`, and `startCursor` mirror Notion’s query surface but keep type safety via the column builders.
+- By default, `select` and `selectAll` send `filter_properties` for every declared column on the table so typed row decoding works on Notion API version `2026-12-01` (which otherwise returns only the title property). Pass `filterProperties: ["Name", "Stage"]` to fetch a smaller subset, or `filterProperties: []` to omit `filter_properties`.
+- Pass `betas` (for example `betas: ["status-group-filters-2026-10-06"]`) when opting a single query into a Notion API beta on an older pinned API version.
 - The result carries `nextCursor` and `hasMore`. Pass `nextCursor` back as `startCursor` to read the next page.
 - You can also pass `rawFilter` or `rawSorts` if you need a shape that is not covered by the helpers.
 
