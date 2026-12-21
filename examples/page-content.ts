@@ -18,7 +18,7 @@ export async function run(env: NodeJS.ProcessEnv) {
     buildToggleBlock(textToRichText("Details"), {
       children: [buildParagraphBlock(textToRichText("Nested factory blocks need no casts."))],
     }),
-    buildCalloutBlock(textToRichText("Sent with Notion API version 2026-03-11"), { icon: { type: "emoji", emoji: "📌" } }),
+    buildCalloutBlock(textToRichText("Sent with Notion API version 2026-12-01"), { icon: { type: "emoji", emoji: "📌" } }),
   ]);
 
   const blocks = await page.blocks.list();

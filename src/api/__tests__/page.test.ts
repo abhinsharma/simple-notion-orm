@@ -145,6 +145,20 @@ describe("searchPages", () => {
     expect(result.results.length).toBeGreaterThan(0);
     expect(result.results[0].object).toBe("page");
   });
+
+  it("forwards filterProperties and pagination options", async () => {
+    const captured = captureNextRequest((request) => request.method === "POST" && request.url.includes("/v1/search"));
+
+    await searchPages("Playground", { filterProperties: ["title", "Status"], pageSize: 5, inTrash: false });
+
+    const { url, body } = await captured;
+    expect(new URL(url).searchParams.getAll("filter_properties")).toEqual(["title", "Status"]);
+    expect(body).toEqual({
+      query: "Playground",
+      filter: { property: "object", value: "page", in_trash: false },
+      page_size: 5,
+    });
+  });
 });
 
 describe("movePage", () => {
@@ -166,5 +180,14 @@ describe("movePage", () => {
 
     const { body } = await captured;
     expect(body).toEqual({ parent: { type: "page_id", page_id: "obf_parent" } });
+  });
+
+  it("forwards missingProperties when moving into a data source", async () => {
+    const captured = captureNextRequest((request) => request.method === "POST" && request.url.endsWith("/move"));
+
+    await movePage({ pageId: "obf_id_74", parent: { dataSourceId: "obf_id_3" }, missingProperties: "omit" });
+
+    const { body } = await captured;
+    expect(body).toEqual({ parent: { type: "data_source_id", data_source_id: "obf_id_3" }, missing_properties: "omit" });
   });
 });

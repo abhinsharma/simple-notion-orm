@@ -1,0 +1,270 @@
+{
+  "dataSource": {
+    "object": "data_source",
+    "id": "obf_ds_2026_12",
+    "cover": null,
+    "icon": null,
+    "created_time": "2026-12-01T00:00:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "obf_user_1"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "obf_user_1"
+    },
+    "last_edited_time": "2026-12-01T00:00:00.000Z",
+    "title": [
+      {
+        "type": "text",
+        "text": {
+          "content": "Tasks 2026-12-01",
+          "link": null
+        },
+        "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+        },
+        "plain_text": "Tasks 2026-12-01",
+        "href": null
+      }
+    ],
+    "description": [],
+    "is_inline": false,
+    "properties": {
+      "Name": {
+        "id": "title",
+        "name": "Name",
+        "description": null,
+        "type": "title",
+        "title": {}
+      },
+      "Stage": {
+        "id": "obf_prop_stage",
+        "name": "Stage",
+        "description": null,
+        "type": "select",
+        "select": {
+          "options": [
+            {
+              "id": "obf_opt_todo",
+              "name": "Todo",
+              "color": "default",
+              "description": null
+            },
+            {
+              "id": "obf_opt_done",
+              "name": "Done",
+              "color": "green",
+              "description": null
+            }
+          ]
+        }
+      },
+      "Status": {
+        "id": "obf_prop_status",
+        "name": "Status",
+        "description": null,
+        "type": "status",
+        "status": {
+          "default_option": "Not started",
+          "options": [
+            {
+              "id": "obf_st_not_started",
+              "name": "Not started",
+              "color": "default",
+              "description": null
+            },
+            {
+              "id": "obf_st_in_review",
+              "name": "In review",
+              "color": "blue",
+              "description": null
+            },
+            {
+              "id": "obf_st_done",
+              "name": "Done",
+              "color": "green",
+              "description": null
+            }
+          ],
+          "groups": [
+            {
+              "id": "obf_grp_todo",
+              "name": "To-do",
+              "color": "gray",
+              "option_ids": ["obf_st_not_started"]
+            },
+            {
+              "id": "obf_grp_in_progress",
+              "name": "In progress",
+              "color": "blue",
+              "option_ids": ["obf_st_in_review"]
+            },
+            {
+              "id": "obf_grp_complete",
+              "name": "Complete",
+              "color": "green",
+              "option_ids": ["obf_st_done"]
+            }
+          ]
+        }
+      },
+      "Owners": {
+        "id": "obf_prop_owners",
+        "name": "Owners",
+        "description": null,
+        "type": "people",
+        "people": {}
+      },
+      "Created by": {
+        "id": "obf_prop_created_by",
+        "name": "Created by",
+        "description": null,
+        "type": "created_by",
+        "created_by": {}
+      },
+      "Files": {
+        "id": "obf_prop_files",
+        "name": "Files",
+        "description": null,
+        "type": "files",
+        "files": {}
+      }
+    },
+    "parent": {
+      "type": "database_id",
+      "database_id": "obf_db_2026_12"
+    },
+    "database_parent": {
+      "type": "page_id",
+      "page_id": "obf_parent_page"
+    },
+    "url": "https://example.com/obf/ds-2026-12",
+    "public_url": null,
+    "archived": false,
+    "in_trash": false
+  },
+  "page": {
+    "object": "page",
+    "id": "obf_page_2026_12",
+    "created_time": "2026-12-01T12:00:00.000Z",
+    "last_edited_time": "2026-12-01T12:30:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "obf_user_unnamed"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "obf_user_unnamed"
+    },
+    "cover": null,
+    "icon": null,
+    "parent": {
+      "type": "data_source_id",
+      "data_source_id": "obf_ds_2026_12",
+      "database_id": "obf_db_2026_12"
+    },
+    "archived": false,
+    "is_archived": false,
+    "in_trash": false,
+    "is_locked": false,
+    "properties": {
+      "Name": {
+        "id": "title",
+        "type": "title",
+        "title": [
+          {
+            "type": "text",
+            "text": {
+              "content": "Upgrade to 2026-12-01",
+              "link": null
+            },
+            "annotations": {
+              "bold": false,
+              "italic": false,
+              "strikethrough": false,
+              "underline": false,
+              "code": false,
+              "color": "default"
+            },
+            "plain_text": "Upgrade to 2026-12-01",
+            "href": null
+          }
+        ]
+      },
+      "Stage": {
+        "id": "obf_prop_stage",
+        "type": "select",
+        "select": {
+          "id": "obf_opt_todo",
+          "name": "Todo",
+          "color": "default"
+        }
+      },
+      "Status": {
+        "id": "obf_prop_status",
+        "type": "status",
+        "status": {
+          "id": "obf_st_in_review",
+          "name": "In review",
+          "color": "blue"
+        }
+      },
+      "Owners": {
+        "id": "obf_prop_owners",
+        "type": "people",
+        "people": [
+          {
+            "object": "user",
+            "id": "obf_user_unnamed",
+            "type": "person",
+            "name": null,
+            "avatar_url": null,
+            "person": {
+              "email": "unnamed@example.com"
+            }
+          },
+          {
+            "object": "group",
+            "id": "obf_group_eng",
+            "name": "Engineering"
+          }
+        ]
+      },
+      "Created by": {
+        "id": "obf_prop_created_by",
+        "type": "created_by",
+        "created_by": {
+          "object": "user",
+          "id": "obf_user_unnamed",
+          "type": "person",
+          "name": null,
+          "avatar_url": null,
+          "person": {
+            "email": "unnamed@example.com"
+          }
+        }
+      },
+      "Files": {
+        "id": "obf_prop_files",
+        "type": "files",
+        "files": [
+          {
+            "name": "spec.pdf",
+            "type": "external",
+            "external": {
+              "url": "https://example.com/obf/spec.pdf"
+            }
+          }
+        ]
+      }
+    },
+    "url": "https://example.com/obf/page-2026-12",
+    "public_url": null
+  }
+}

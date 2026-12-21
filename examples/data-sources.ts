@@ -15,7 +15,10 @@ export async function run(env: NodeJS.ProcessEnv) {
   const dataSourceIds = database.data_sources.map((source) => source.id);
 
   const first = await getDataSource(dataSourceIds[0]!);
-  const rows = await queryDataSource(first.id, { page_size: 5 });
+  const rows = await queryDataSource(first.id, {
+    filter_properties: Object.keys(first.properties),
+    page_size: 5,
+  });
 
   return {
     dataSourceIds,

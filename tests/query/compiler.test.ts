@@ -1,6 +1,6 @@
 import { compileQueryOptions } from "@/orm/query/compiler";
-import { eq, contains, notContains, startsWith, endsWith, gt, and, isNull } from "@/orm/query/predicates";
-import { text, number, select, uniqueId, createdBy, multiSelect, relation, url } from "@/orm";
+import { eq, neq, groupEq, groupNeq, contains, notContains, startsWith, endsWith, gt, and, isNull } from "@/orm/query/predicates";
+import { text, number, select, status, uniqueId, createdBy, multiSelect, relation, url } from "@/orm";
 import type { TableDef } from "@/orm/schema/types";
 import { describe, it, expect } from "vitest";
 
@@ -8,6 +8,7 @@ const columns = {
   title: text("Title").title(),
   points: number("Points"),
   stage: select("Stage"),
+  status: status("Status"),
   ticketId: uniqueId("Ticket"),
   creator: createdBy("Created by"),
   tags: multiSelect("Tags"),
@@ -126,5 +127,38 @@ describe("compileQueryOptions", () => {
 
   it("rejects startsWith on non-text columns", () => {
     expect(() => compileQueryOptions<TestTableDef>({ where: startsWith(columns.points, 1) })).toThrow(/Operator 'startsWith' is not supported/);
+  });
+
+  it("compiles status groupEq and groupNeq with single values and arrays", () => {
+    const compiled = compileQueryOptions<TestTableDef>({
+      where: and(groupEq(columns.status, "In progress"), groupNeq(columns.status, ["Complete", { name: "To-do" }])),
+    });
+
+    expect(compiled.filter).toEqual({
+      and: [
+        { property: "Status", status: { group_equals: "In progress" } },
+        { property: "Status", status: { group_does_not_equal: ["Complete", "To-do"] } },
+      ],
+    });
+  });
+
+  it("compiles status eq and neq with option arrays and rejects empty arrays", () => {
+    const compiled = compileQueryOptions<TestTableDef>({
+      where: and(eq(columns.status, ["Not started", "In review"]), neq(columns.status, "Done")),
+    });
+
+    expect(compiled.filter).toEqual({
+      and: [
+        { property: "Status", status: { equals: ["Not started", "In review"] } },
+        { property: "Status", status: { does_not_equal: "Done" } },
+      ],
+    });
+
+    expect(() => compileQueryOptions<TestTableDef>({ where: groupEq(columns.status, []) })).toThrow(/at least one option or group name/);
+  });
+
+  it("rejects groupEq and groupNeq on non-status columns", () => {
+    expect(() => compileQueryOptions<TestTableDef>({ where: groupEq(columns.stage, "In progress") })).toThrow(/Operator 'groupEq' is not supported/);
+    expect(() => compileQueryOptions<TestTableDef>({ where: groupNeq(columns.stage, "Complete") })).toThrow(/Operator 'groupNeq' is not supported/);
   });
 });
