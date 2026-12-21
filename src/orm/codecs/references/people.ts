@@ -11,7 +11,8 @@ export type PeoplePropertyResponse = {
   type?: "people";
   people: Array<{
     id: string;
-    object?: "user";
+    object?: "user" | "group";
+    name?: string | null;
   }>;
 };
 

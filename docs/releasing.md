@@ -1,6 +1,6 @@
 # Prepare a release
 
-This guide covers validation and publication for version `0.1.0`.
+This guide covers validation and publication for version `0.2.0`.
 
 ## Validate the checkout
 
@@ -15,7 +15,7 @@ npm pack
 
 `release:check` runs lint, formatting, type checking, tests, and a clean build. `prepack` rebuilds before producing the tarball. Inspect the package listing: it should contain `dist`, `README.md`, `CHANGELOG.md`, `LICENSE`, and `package.json`, with no `.env`, test fixtures, or local output.
 
-Install `simple-notion-orm-0.1.0.tgz` into a separate temporary project. Verify a Node.js ESM import and TypeScript consumers with `moduleResolution: "nodenext"` and `"bundler"`, with `skipLibCheck: false`.
+Install `simple-notion-orm-0.2.0.tgz` into a separate temporary project. Verify a Node.js ESM import and TypeScript consumers with `moduleResolution: "nodenext"` and `"bundler"`, with `skipLibCheck: false`.
 
 ## Live API acceptance
 
@@ -29,10 +29,10 @@ PAGE_ID=<test-page-id> pnpm tsx examples/page-content.ts
 
 The page-content example leaves blocks and a comment on its test page. Archive that page afterward. Verify row creation, querying, updates, trash/restore, nested blocks, and relations on the selected data source.
 
-For this release, all three examples and 11 live checks passed with a personal access token. The automated suite has 132 passing tests. The [capability limits](./limitations.md) remain applicable.
+For `0.2.0`, automated dual-version (`2026-03-11` and `2026-12-01`) fixture tests cover data source queries, `filter_properties`, search, status group filters, Markdown v2 comments/updates, nullable person names, and typed row decoding without touching personal Notion data. The [capability limits](./limitations.md) remain applicable.
 
 ## Publish
 
 Publishing requires explicit authorization. Before each release, confirm that its version is unused on npm, date the changelog entry, and rerun validation on the exact commit to publish. Review the npm account and package contents, then publish using the repository's required pnpm installation. `prepublishOnly` runs `release:check` before publishing.
 
-Create the `v0.1.0` tag and GitHub release only after npm publication succeeds. Verify installation by version from npm before announcing the release.
+Create the `v0.2.0` tag and GitHub release only after npm publication succeeds. Verify installation by version from npm before announcing the release.

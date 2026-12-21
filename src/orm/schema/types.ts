@@ -1,7 +1,7 @@
 import type { NotionCodec } from "@/orm/codecs/base/codec";
 import type { SortDescriptor, TablePredicate } from "@/orm/query/types";
 import type { NotionPage } from "@/pages";
-import type { Client } from "@notionhq/client";
+import type { Client, EndpointRequestOptions } from "@notionhq/client";
 import type { PageObjectResponse, QueryDataSourceParameters } from "@notionhq/client/build/src/api-endpoints.js";
 
 export type ColumnPropertyType =
@@ -109,6 +109,13 @@ export type SelectOptions<TDef extends TableDef = TableDef> = {
   orderBy?: SortDescriptor<TDef["columns"][keyof TDef["columns"]]> | Array<SortDescriptor<TDef["columns"][keyof TDef["columns"]]>>;
   rawFilter?: QueryDataSourceParameters["filter"];
   rawSorts?: QueryDataSourceParameters["sorts"];
+  /**
+   * Property names or IDs to request from Notion. Defaults to all declared column names on the table
+   * so typed row decoding works on API version 2026-12-01. Pass `[]` to omit `filter_properties`.
+   */
+  filterProperties?: string[];
+  /** Dated Notion API beta flags (for example `["status-group-filters-2026-10-06"]` when pinning API version 2026-03-11). */
+  betas?: EndpointRequestOptions["betas"];
   pageSize?: number;
   startCursor?: string;
   populate?: RelationPopulateMap<TDef>;

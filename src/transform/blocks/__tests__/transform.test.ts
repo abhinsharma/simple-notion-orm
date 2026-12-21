@@ -239,6 +239,7 @@ const meetingNotesBlock: PageBlock = {
     title: [{ type: "text", text: { content: "Weekly sync", link: null }, annotations, plain_text: "Weekly sync", href: null }],
     status: "notes_ready",
     children: { summary_block_id: "summary", notes_block_id: "notes", transcript_block_id: "transcript" },
+    is_full_page: false,
   },
 };
 
@@ -247,7 +248,9 @@ const transcriptionBlock: PageBlock = {
   id: "transcription",
   has_children: false,
   type: "transcription",
-  transcription: {},
+  transcription: {
+    is_full_page: false,
+  },
 };
 
 describe("toSimpleBlock", () => {

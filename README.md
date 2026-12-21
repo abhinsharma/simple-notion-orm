@@ -2,7 +2,7 @@
 
 Simple Notion ORM provides typed table definitions, row codecs, block factories, and page helpers on top of `@notionhq/client`. Use it to create or query Notion databases and read or update page content.
 
-The API and examples below describe **0.1.0**. See the [migration notes](./CHANGELOG.md#breaking-changes) before upgrading.
+The API and examples below describe **0.2.0**. See the [migration notes](./CHANGELOG.md#breaking-and-caller-changes) before upgrading.
 
 ## Table of Contents
 
@@ -52,9 +52,9 @@ yarn add simple-notion-orm
 
 ## Notion API version
 
-The package targets Notion API version `2026-03-11` with `@notionhq/client` 5.27. Clients made by `createNotionClient` and the default `NOTION_API_KEY` client send that version. It is exported as `NOTION_API_VERSION`.
+The package targets Notion API version `2026-12-01` with `@notionhq/client` 5.35. Clients made by `createNotionClient` and the default `NOTION_API_KEY` client send that version. It is exported as `NOTION_API_VERSION`. Pass `notionVersion: "2026-03-11"` to `createNotionClient` if you need to pin the prior version.
 
-Version 2026-03-11 renamed `archived` to `in_trash`, replaced the append `after` parameter with `position`, and renamed the `transcription` block to `meeting_notes`. The helpers here send the new shapes and keep the older option names working. See [CHANGELOG.md](./CHANGELOG.md) for details.
+Version `2026-12-01` changes list queries (`Search` and `Query a data source`) to return only the title property unless `filter_properties` is sent, splits status group filters into `group_equals` / `group_does_not_equal`, makes Notion-flavored Markdown (`v2`) the default while removing `v1` and `replace_content_range`, returns `null` for unnamed people's `name`, and rejects over-limit writes to single-entry `files`/`people` properties. ORM `table.select` / `table.selectAll` automatically request all declared columns via `filter_properties`, `searchPages` and `getDatabasePage` accept `filterProperties`, and `groupEq` / `groupNeq` cover status groups. See [CHANGELOG.md](./CHANGELOG.md) for caller migration notes and out-of-scope endpoints.
 
 ## Quick start
 
@@ -106,7 +106,7 @@ The task example creates, updates, and trashes its row. The data-source example 
 - There is no file-upload helper. Media factories accept an existing upload ID, but the `files` column does not support upload IDs.
 - Some newer property types and SDK endpoints have no ORM wrapper. Use the underlying Notion client when needed.
 
-See the [capability limits](https://github.com/abhinsharma/simple-notion-orm/blob/main/docs/limitations.md) for details. These limits remain part of 0.1.0.
+See the [capability limits](https://github.com/abhinsharma/simple-notion-orm/blob/main/docs/limitations.md) for details. These limits remain part of 0.2.0.
 
 ## Core Ideas
 

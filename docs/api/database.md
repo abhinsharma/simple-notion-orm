@@ -62,8 +62,12 @@ const resource = await updateDatabase({
 ```ts
 import { queryDatabase } from "simple-notion-orm";
 
-const results = await queryDatabase("notion-database-id");
+const results = await queryDatabase("notion-database-id", {
+  filter_properties: ["title", "Stage"],
+});
 ```
+
+On API version `2026-12-01`, `queryDatabase` and `queryDataSource` return only each page's title property unless you pass `filter_properties`. Pass `betas: ["status-group-filters-2026-10-06"]` when using `group_equals` or `group_does_not_equal` on a client pinned to `2026-03-11`.
 
 ## Search databases
 
@@ -85,7 +89,7 @@ const second = await createDataSource({
 });
 
 const schema = await getDataSource(second.id);
-const rows = await queryDataSource(second.id, { page_size: 10 });
+const rows = await queryDataSource(second.id, { filter_properties: ["Name"], page_size: 10 });
 await updateDataSource({ dataSourceId: second.id, inTrash: true });
 ```
 

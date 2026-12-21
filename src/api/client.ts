@@ -2,7 +2,7 @@ import { Client } from "@notionhq/client";
 import dotenv from "dotenv";
 
 /** Notion API version the package targets. Clients created here send this version on every request. */
-export const NOTION_API_VERSION = "2026-03-11";
+export const NOTION_API_VERSION = "2026-12-01";
 
 export type NotionClientOptions = {
   auth: string;

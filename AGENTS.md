@@ -40,7 +40,7 @@
 - TypeScript 7 has no programmatic API yet. The `typescript` package name points at `@typescript/typescript6` so typescript-eslint keeps working. Remove the alias once typescript-eslint supports TypeScript 7.
 - ESLint uses `eslint-plugin-import-x` (rules prefixed `import-x/`) and `@eslint-community/eslint-plugin-eslint-comments`.
 - pnpm 12 applies a one-day minimum release age and requires approval for dependency build scripts. Both settings live in `pnpm-workspace.yaml`.
-- The package targets Notion API version `2026-03-11` (`NOTION_API_VERSION` in `src/api/client.ts`). Send `in_trash` instead of `archived` and `position` instead of `after`.
+- The package targets Notion API version `2026-12-01` (`NOTION_API_VERSION` in `src/api/client.ts`). Send `in_trash` instead of `archived`, `position` instead of `after`, `filter_properties` when reading non-title properties from Search or Query a data source, and `group_equals`/`group_does_not_equal` (`groupEq`/`groupNeq`) for status groups.
 
 ## Path Aliases
 

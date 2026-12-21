@@ -96,6 +96,7 @@ describe("ORM operations", () => {
     const [queryRequest] = await stopRecording();
     const queryBody = queryRequest.body as { filter?: unknown; sorts?: unknown };
 
+    expect(new URL(queryRequest.url).searchParams.getAll("filter_properties")).toEqual(["Name", "Stage"]);
     expect(queryBody.filter).toEqual({
       property: "Name",
       title: { equals: "Example row" },

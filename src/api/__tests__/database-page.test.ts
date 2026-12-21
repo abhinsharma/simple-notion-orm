@@ -48,6 +48,16 @@ describe("getDatabasePage", () => {
     expect((result as GetPageResponse & { parent: { type: string } }).parent.type).toBe("data_source_id");
     expect(result.id).toBeDefined();
   });
+
+  it("forwards filterProperties query parameters when provided", async () => {
+    const pageId = dbPageGetFixture.id;
+    const stopRecording = recordRequests((request) => request.method === "GET" && request.url.includes(`/v1/pages/${pageId}`));
+
+    await getDatabasePage(pageId, ["Name", "Stage"]);
+
+    const [request] = await stopRecording();
+    expect(new URL(request!.url).searchParams.getAll("filter_properties")).toEqual(["Name", "Stage"]);
+  });
 });
 
 describe("createDatabasePage", () => {

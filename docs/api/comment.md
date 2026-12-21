@@ -8,7 +8,9 @@
 | `updateComment` | `UpdateCommentResponse` | Replace a comment's text with rich text or markdown. |
 | `deleteComment` | `DeleteCommentResponse` | Delete a comment.                                    |
 
-Each helper takes the Notion SDK parameters, so new comment options such as `markdown`, `attachments`, and `display_name` pass straight through.
+Each helper takes the Notion SDK parameters, so comment options such as `markdown`, `markdown_version`, `attachments`, and `display_name` pass straight through.
+
+On Notion API version `2026-12-01`, comment Markdown defaults to Notion-flavored Markdown (`v2`) and sending `markdown_version: "v1"` returns a `400 validation_error`. When pinning `2026-03-11`, pass `markdown_version: "v2"` to match `2026-12-01` behavior.
 
 ## Start a discussion
 

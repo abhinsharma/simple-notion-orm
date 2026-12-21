@@ -35,6 +35,8 @@ Use these builders to define your table schema; the modifiers chain before you p
 
 > **Status note**: Notion’s API still blocks status property creation through `createDatabase`. Use the `status()` builder only when you pass `databaseId` (existing schema) or when the target Notion database already exposes the status column you reference.
 
+> **People and files limits on 2026-12-01**: If a Notion `files` or `people` property is configured to allow only one entry, sending more than one item returns a `400 validation_error` on both `insert` and `update`. `people()` decodes both user objects (including unnamed users with `name: null`) and permission group objects (`{ object: "group", id }`) to `{ id }`.
+
 ## Define a schema with builders
 
 ```ts

@@ -25,3 +25,5 @@ import { getSelf } from "simple-notion-orm";
 const bot = await getSelf();
 console.log(bot.name);
 ```
+
+On Notion API version `2026-12-01`, `user.name` is `null` when a person has no name configured instead of falling back to their email or `"Anonymous"`. Fall back to `user.type === "person" ? user.person.email : null` or your own placeholder when rendering names.
