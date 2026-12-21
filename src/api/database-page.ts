@@ -19,11 +19,16 @@ import { getNotionClient } from "./client";
 /**
  * Get a database page by ID
  */
-export async function getDatabasePage(pageId: string, client?: Client): Promise<GetPageResponse> {
+export async function getDatabasePage(pageId: string, client?: Client): Promise<GetPageResponse>;
+export async function getDatabasePage(pageId: string, filterProperties?: string[], client?: Client): Promise<GetPageResponse>;
+export async function getDatabasePage(pageId: string, filterPropertiesOrClient?: string[] | Client, client?: Client): Promise<GetPageResponse> {
   try {
-    const notionClient = client ?? getNotionClient();
+    const filterProperties = Array.isArray(filterPropertiesOrClient) ? filterPropertiesOrClient : undefined;
+    const resolvedClient = Array.isArray(filterPropertiesOrClient) ? client : filterPropertiesOrClient;
+    const notionClient = resolvedClient ?? getNotionClient();
     const response = await notionClient.pages.retrieve({
       page_id: pageId,
+      ...(filterProperties ? { filter_properties: filterProperties } : {}),
     });
     return response as PageObjectResponse;
   } catch (error) {

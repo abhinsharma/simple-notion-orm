@@ -11,6 +11,7 @@ export type CreatedByPropertyResponse = {
   created_by: {
     id: string;
     object?: "user";
+    name?: string | null;
   } | null;
 };
 
@@ -20,6 +21,7 @@ export type LastEditedByPropertyResponse = {
   last_edited_by: {
     id: string;
     object?: "user";
+    name?: string | null;
   } | null;
 };
 

@@ -4,7 +4,7 @@
  */
 import type { DatabaseResource } from "@/utils/database";
 import { wrapError } from "@/utils/error";
-import { isFullDatabase, isFullDataSource, type Client } from "@notionhq/client";
+import { isFullDatabase, isFullDataSource, type Client, type EndpointRequestOptions } from "@notionhq/client";
 import type {
   CreateDatabaseParameters,
   CreateDataSourceParameters,
@@ -284,14 +284,12 @@ export async function restoreDatabase(databaseId: string, client?: Client): Prom
   }
 }
 
+export type QueryDataSourceOptions = Omit<QueryDataSourceParameters, "data_source_id"> & Pick<EndpointRequestOptions, "betas">;
+
 /**
  * Query database items (pages within the database)
  */
-export async function queryDataSource(
-  dataSourceId: string,
-  params?: Omit<QueryDataSourceParameters, "data_source_id">,
-  client?: Client
-): Promise<QueryDataSourceResponse> {
+export async function queryDataSource(dataSourceId: string, params?: QueryDataSourceOptions, client?: Client): Promise<QueryDataSourceResponse> {
   try {
     const notionClient = client ?? getNotionClient();
     const response = await notionClient.dataSources.query({
@@ -305,11 +303,7 @@ export async function queryDataSource(
   }
 }
 
-export async function queryDatabase(
-  databaseId: string,
-  params?: Omit<QueryDataSourceParameters, "data_source_id">,
-  client?: Client
-): Promise<QueryDataSourceResponse> {
+export async function queryDatabase(databaseId: string, params?: QueryDataSourceOptions, client?: Client): Promise<QueryDataSourceResponse> {
   try {
     const database = await retrieveDatabase(databaseId, client);
     const dataSourceId = getPrimaryDataSourceId(database);

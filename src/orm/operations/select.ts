@@ -22,17 +22,32 @@ function isPageObject(result: QueryDataSourceResponse["results"][number]): resul
   return result.object === "page" && "properties" in result;
 }
 
+function resolveFilterProperties<TDef extends TableDef>(table: TableHandle<TDef>, explicit?: string[]): string[] | undefined {
+  if (explicit !== undefined) {
+    return explicit.length ? explicit : undefined;
+  }
+
+  const names = new Set<string>();
+  for (const column of Object.values(table.columns)) {
+    names.add(column.name);
+  }
+  return names.size ? Array.from(names) : undefined;
+}
+
 export async function selectRows<TDef extends TableDef>(table: TableHandle<TDef>, options?: SelectOptions<TDef>): Promise<SelectResult<TDef>> {
   const ids = ensureTableIds(table);
   const client = table.getClient();
   const pageSize = sanitizePageSize(options?.pageSize ?? DEFAULT_PAGE_SIZE);
   const queryOptions = compileQueryOptions(options);
+  const filterProperties = resolveFilterProperties(table, options?.filterProperties);
 
   const response = await queryDataSource(
     ids.dataSourceId,
     {
       ...(queryOptions.filter ? { filter: queryOptions.filter } : {}),
       ...(queryOptions.sorts ? { sorts: queryOptions.sorts } : {}),
+      ...(filterProperties ? { filter_properties: filterProperties } : {}),
+      ...(options?.betas?.length ? { betas: options.betas } : {}),
       ...(pageSize ? { page_size: pageSize } : {}),
       ...(options?.startCursor ? { start_cursor: options.startCursor } : {}),
     },

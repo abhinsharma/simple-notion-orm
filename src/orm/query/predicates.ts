@@ -18,6 +18,22 @@ export function neq<TColumn extends AnyColumnDef>(column: TColumn, value: Column
   return makeComparisonPredicate(column, "neq", value);
 }
 
+/**
+ * Match a status column by status group name(s) (`group_equals`).
+ * Works natively on Notion API version 2026-12-01; on 2026-03-11 pass `betas: ["status-group-filters-2026-10-06"]`.
+ */
+export function groupEq<TColumn extends AnyColumnDef>(column: TColumn, value: ColumnFilterValue<TColumn>): ComparisonPredicate<TColumn> {
+  return makeComparisonPredicate(column, "groupEq", value);
+}
+
+/**
+ * Exclude rows matching status group name(s) (`group_does_not_equal`).
+ * Works natively on Notion API version 2026-12-01; on 2026-03-11 pass `betas: ["status-group-filters-2026-10-06"]`.
+ */
+export function groupNeq<TColumn extends AnyColumnDef>(column: TColumn, value: ColumnFilterValue<TColumn>): ComparisonPredicate<TColumn> {
+  return makeComparisonPredicate(column, "groupNeq", value);
+}
+
 export function contains<TColumn extends AnyColumnDef>(column: TColumn, value: ColumnFilterValue<TColumn>): ComparisonPredicate<TColumn> {
   return makeComparisonPredicate(column, "contains", value);
 }

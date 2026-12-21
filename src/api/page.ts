@@ -7,7 +7,9 @@ import { isFullPage, type Client } from "@notionhq/client";
 import type {
   AppendBlockChildrenParameters,
   CreatePageParameters,
+  MovePageParameters,
   PageObjectResponse,
+  SearchParameters,
   SearchResponse,
   UpdatePageParameters,
 } from "@notionhq/client/build/src/api-endpoints.js";
@@ -141,14 +143,16 @@ export async function restorePage(pageId: string, client?: Client): Promise<Page
 type MovePageParams = {
   pageId: string;
   parent: { pageId: string } | { dataSourceId: string };
+  missingProperties?: MovePageParameters["missing_properties"];
 };
 
-export async function movePage({ pageId, parent }: MovePageParams, client?: Client): Promise<PageObjectResponse> {
+export async function movePage({ pageId, parent, missingProperties }: MovePageParams, client?: Client): Promise<PageObjectResponse> {
   try {
     const notionClient = client ?? getNotionClient();
     const response = await notionClient.pages.move({
       page_id: pageId,
       parent: "pageId" in parent ? { type: "page_id", page_id: parent.pageId } : { type: "data_source_id", data_source_id: parent.dataSourceId },
+      ...(missingProperties ? { missing_properties: missingProperties } : {}),
     });
     return isFullPage(response) ? response : await getPage(pageId, undefined, client);
   } catch (error) {
@@ -156,18 +160,41 @@ export async function movePage({ pageId, parent }: MovePageParams, client?: Clie
   }
 }
 
+export type SearchPagesOptions = {
+  /** Property names or IDs to include in each page's `properties` object. On API version 2026-12-01, omitting this returns only the title property. */
+  filterProperties?: SearchParameters["filter_properties"];
+  sort?: SearchParameters["sort"];
+  startCursor?: string;
+  pageSize?: number;
+  /** Filter for pages in trash (`true`) or not in trash (`false`). */
+  inTrash?: boolean;
+};
+
+function isNotionClient(value: unknown): value is Client {
+  return typeof value === "object" && value !== null && "search" in value && typeof (value as { search?: unknown }).search === "function";
+}
+
 /**
  * Search for pages by title
  */
-export async function searchPages(query: string, client?: Client): Promise<SearchResponse> {
+export async function searchPages(query: string, client?: Client): Promise<SearchResponse>;
+export async function searchPages(query: string, options?: SearchPagesOptions, client?: Client): Promise<SearchResponse>;
+export async function searchPages(query: string, optionsOrClient?: SearchPagesOptions | Client, client?: Client): Promise<SearchResponse> {
   try {
-    const notionClient = client ?? getNotionClient();
+    const options = isNotionClient(optionsOrClient) ? undefined : optionsOrClient;
+    const resolvedClient = isNotionClient(optionsOrClient) ? optionsOrClient : client;
+    const notionClient = resolvedClient ?? getNotionClient();
     const response = await notionClient.search({
       query,
       filter: {
         property: "object",
         value: "page",
+        ...(typeof options?.inTrash === "boolean" ? { in_trash: options.inTrash } : {}),
       },
+      ...(options?.filterProperties?.length ? { filter_properties: options.filterProperties } : {}),
+      ...(options?.sort ? { sort: options.sort } : {}),
+      ...(options?.startCursor ? { start_cursor: options.startCursor } : {}),
+      ...(typeof options?.pageSize === "number" ? { page_size: options.pageSize } : {}),
     });
     return response;
   } catch (error) {

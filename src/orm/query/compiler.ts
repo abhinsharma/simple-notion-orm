@@ -46,6 +46,8 @@ const OPERATOR_SUPPORT: Record<string, Array<string>> = {
   ],
   contains: ["title", "rich_text", "url", "email", "phone_number", "multi_select", "people", "created_by", "last_edited_by", "relation"],
   notContains: ["title", "rich_text", "url", "email", "phone_number", "multi_select", "people", "created_by", "last_edited_by", "relation"],
+  groupEq: ["status"],
+  groupNeq: ["status"],
   startsWith: ["title", "rich_text", "url", "email", "phone_number"],
   endsWith: ["title", "rich_text", "url", "email", "phone_number"],
   gt: ["number", "date", "created_time", "last_edited_time", "unique_id"],
@@ -145,6 +147,10 @@ function buildComparisonFilter(propertyTypeKey: string, predicate: ComparisonPre
       return { equals: normalizeValue(column, value) };
     case "neq":
       return { does_not_equal: normalizeValue(column, value) };
+    case "groupEq":
+      return { group_equals: normalizeValue(column, value) };
+    case "groupNeq":
+      return { group_does_not_equal: normalizeValue(column, value) };
     case "contains":
       return { contains: normalizeContainsValue(column, value) };
     case "notContains":
@@ -217,8 +223,9 @@ function buildRangeFilter(propertyTypeKey: string, column: AnyColumnDef, value: 
 function normalizeValue(column: AnyColumnDef, value: unknown): unknown {
   switch (column.propertyType) {
     case "select":
-    case "status":
       return extractOptionName(value);
+    case "status":
+      return normalizeStatusValue(value);
     case "checkbox":
       return expectBooleanValue(column, value);
     case "number":
@@ -247,6 +254,16 @@ function normalizeContainsValue(column: AnyColumnDef, value: unknown): unknown {
     default:
       return expectStringValue(column, value);
   }
+}
+
+function normalizeStatusValue(value: unknown): string | string[] {
+  if (Array.isArray(value)) {
+    if (!value.length) {
+      throw new Error("Status filters require at least one option or group name.");
+    }
+    return value.map((item) => extractOptionName(item));
+  }
+  return extractOptionName(value);
 }
 
 function extractOptionName(value: unknown): string {

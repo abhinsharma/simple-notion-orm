@@ -27,6 +27,8 @@ async function resolveTargets<TDef extends TableDef>(table: TableHandle<TDef>, o
     orderBy: options?.orderBy,
     rawFilter: options?.rawFilter,
     rawSorts: options?.rawSorts,
+    filterProperties: options?.filterProperties ?? [],
+    betas: options?.betas,
     pageSize: limit,
     startCursor: options?.startCursor,
   });
